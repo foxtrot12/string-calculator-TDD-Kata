@@ -56,7 +56,9 @@ export class StringCalculator {
       throw new Error(`negatives not allowed ${negativeNumbers.join(",")}`);
     }
 
+    // Filter out numbers bigger than 1000 and return sum
     return numberArray
+      .filter((n) => n <= 1000)
       .reduce((sum, num) => sum + num, 0);
   }
 
