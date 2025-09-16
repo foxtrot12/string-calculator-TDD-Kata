@@ -80,4 +80,41 @@ describe('StringCalculator - Complete Implementation', () => {
     });
   });
 
+    describe('Numbers bigger than 1000 should be ignored', () => {
+    test('should ignore numbers bigger than 1000', () => {
+      expect(calculator.add('2,1001')).toBe(2);
+      expect(calculator.add('1000,1001,2')).toBe(1002);
+      expect(calculator.add('999,1000,1001')).toBe(1999);
+    });
+
+    test('should ignore numbers > 1000 with custom delimiters', () => {
+      expect(calculator.add('//;\n2;1001')).toBe(2);
+      expect(calculator.add('//[***]\n1***1001***3')).toBe(4);
+    });
+
+    test('should ignore numbers > 1000 with multiple delimiters', () => {
+      expect(calculator.add('//[*][%]\n1*1001%3')).toBe(4);
+      expect(calculator.add('//[abc][xyz]\n10abc2000xyz30')).toBe(40);
+    });
+  });
+
+  describe('Edge cases', () => {
+    test('should handle whitespace gracefully', () => {
+      expect(calculator.add(' 1 , 2 ')).toBe(3);
+      expect(calculator.add('1, 2, 3')).toBe(6);
+    });
+
+    test('should ignore invalid numbers', () => {
+      expect(calculator.add('1,a,2')).toBe(3);
+      expect(calculator.add('1,,2')).toBe(3);
+    });
+
+    test('should handle complex scenarios', () => {
+      // Multiple delimiters + numbers > 1000 + valid numbers
+      expect(calculator.add('//[***][%%%]\n1***1001%%%2***3')).toBe(6);
+
+      // All features combined (except negatives which throw)
+      expect(calculator.add('//[abc][xyz]\n100abc200xyz1001abc300')).toBe(600);
+    });
+  });
 });
