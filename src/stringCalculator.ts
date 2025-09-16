@@ -50,9 +50,14 @@ export class StringCalculator {
       .map((n) => parseInt(n.trim(), 10))
       .filter((n) => !isNaN(n));
 
+    // Check for negative numbers
+    const negativeNumbers = numberArray.filter((n) => n < 0);
+    if (negativeNumbers.length > 0) {
+      throw new Error(`negatives not allowed ${negativeNumbers.join(",")}`);
+    }
 
-    // Filter out numbers bigger than 1000 and return sum
-    return numberArray.reduce((sum, num) => sum + num, 0);
+    return numberArray
+      .reduce((sum, num) => sum + num, 0);
   }
 
   private escapeRegExp(string: string): string {
