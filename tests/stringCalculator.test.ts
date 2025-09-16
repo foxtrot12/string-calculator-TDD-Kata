@@ -28,4 +28,39 @@ describe('StringCalculator - Complete Implementation', () => {
       expect(calculator.add('10,20,30,40')).toBe(100);
     });
   });
+
+  describe('Newline delimiter support', () => {
+    test('should handle newlines between numbers', () => {
+      expect(calculator.add('1\n2,3')).toBe(6);
+      expect(calculator.add('1\n2\n3')).toBe(6);
+    });
+
+    test('should handle mix of newlines and commas', () => {
+      expect(calculator.add('1,2\n3,4\n5')).toBe(15);
+    });
+  });
+
+  describe('Custom delimiter support', () => {
+    test('should support single custom delimiter', () => {
+      expect(calculator.add('//;\n1;2')).toBe(3);
+      expect(calculator.add('//*\n1*2*3')).toBe(6);
+      expect(calculator.add('//|\n1|2|3|4')).toBe(10);
+    });
+
+    test('should support delimiters of any length', () => {
+      expect(calculator.add('//[***]\n1***2***3')).toBe(6);
+      expect(calculator.add('//[##]\n5##10##15')).toBe(30);
+    });
+
+    test('should support multiple delimiters', () => {
+      expect(calculator.add('//[*][%]\n1*2%3')).toBe(6);
+      expect(calculator.add('//[;][|]\n1;2|3')).toBe(6);
+    });
+
+    test('should support multiple delimiters with length > 1 char', () => {
+      expect(calculator.add('//[***][%%%]\n1***2%%%3')).toBe(6);
+      expect(calculator.add('//[abc][xyz]\n10abc20xyz30')).toBe(60);
+    });
+  });
+
 });
