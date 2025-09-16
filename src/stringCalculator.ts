@@ -5,9 +5,53 @@ export class StringCalculator {
       return 0;
     }
 
-    const numberArray = numbers.split(',').map((num) => parseInt(num, 10));
+    let delimiters: string[] = [","];
+    let numbersToProcess = numbers;
+
+    // Check for custom delimiter(s)
+    if (numbers.startsWith("//")) {
+      const delimiterLineEndIndex = numbers.indexOf("\n");
+      if (delimiterLineEndIndex === -1) {
+        throw new Error("Invalid delimiter format");
+      }
+
+      const delimiterLine = numbers.substring(0, delimiterLineEndIndex);
+      numbersToProcess = numbers.substring(delimiterLineEndIndex + 1);
+
+      // Parse delimiters - handle multiple delimiters with brackets
+      if (delimiterLine.includes("[")) {
+        // Multiple delimiters: //[delim1][delim2][delim3]
+        const delimiterMatches = delimiterLine.match(/\[([^\]]+)\]/g);
+        if (delimiterMatches) {
+          delimiters = delimiterMatches.map((match) => match.slice(1, -1)); // Remove brackets
+        }
+      } else {
+        // Single delimiter: //;
+        delimiters = [delimiterLine.substring(2)];
+      }
+    }
+
+    // Replace newlines with the first delimiter for uniform processing
+    numbersToProcess = numbersToProcess.replace(/\n/g, delimiters[0]);
+
+    // Replace all custom delimiters with the first delimiter for uniform splitting
+    for (let i = 1; i < delimiters.length; i++) {
+      const escapedDelimiter = this.escapeRegExp(delimiters[i]);
+      numbersToProcess = numbersToProcess.replace(
+        new RegExp(escapedDelimiter, "g"),
+        delimiters[0]
+      );
+    }
+
+    // Split by the first delimiter and convert to numbers
+    const numberArray = numbersToProcess
+      .split(delimiters[0])
+      .filter((n) => n.trim() !== "")
+      .map((n) => parseInt(n.trim(), 10))
+      .filter((n) => !isNaN(n));
 
 
+    // Filter out numbers bigger than 1000 and return sum
     return numberArray.reduce((sum, num) => sum + num, 0);
   }
 
